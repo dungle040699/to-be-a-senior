@@ -1,0 +1,21 @@
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+
+# Build output
+build/
+target/
+out/
+.gradle/
+node_modules/
+
+# Env and secrets
+.env
+*.env.local
+
+# Logs
+*.log
