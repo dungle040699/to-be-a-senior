@@ -12,6 +12,8 @@
 
 **Done when:** 1,000 concurrent transfers leave the total unchanged and no balance negative.
 
+**Design:** requirements, layers, data model and flow are in [docs/design.md](docs/design.md).
+
 ## Stack
 
 | Need | Choice | Why |
@@ -58,7 +60,11 @@ For each milestone: predict → build → break → explain → record the decis
 │   └── experiments/      # prediction, result, explanation, fix
 ├── compose.yaml
 ├── load-test/
-└── app/                  # Maven build; layers and packages still to be designed
+└── app/                  # package dev.seniorpath.ledger
+    ├── api               # HTTP
+    ├── application       # step order, transaction
+    ├── domain            # rules and repository interfaces, plain Java
+    └── infrastructure    # SQL
 ```
 
 Tag the broken versions in git (for example `p1-naive`) so the failures can be replayed.
@@ -79,4 +85,4 @@ There is no application code yet, only the Maven build.
 
 ## Next step
 
-Write the one-page design doc in `docs/design.md`, including your prediction of how the naive version will fail.
+Review `docs/design.md` and fill in section 8, your prediction of how the naive version will fail.
