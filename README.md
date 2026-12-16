@@ -1,88 +1,82 @@
-# Senior Engineer Roadmap
+# Project 1: Payment Ledger
 
-Four projects to build senior-level depth. The focus is on concepts, not language.
+> Part of the Senior Engineer Roadmap (see `main`). This branch covers project 1 only.
 
-| # | Project | Core question | Status |
-|---|---|---|---|
-| 1 | Payment ledger | How do I keep data correct under concurrency? | Not started |
-| 2 | CDC streaming pipeline | How do I keep a second copy of data correct? | Not started |
-| 3 | Order system with sagas | How do services agree without a shared transaction? | Not started |
-| 4 | Mini Redis, then Raft | How are durability and consensus built? | Not started |
-
-## 1. Payment ledger
+**Core question:** How do I keep data correct under concurrency?
 
 **Idea:** transfer money between wallets without losing, creating or moving it twice.
 
-**Concepts:** transactions, isolation, locking, idempotency, double-entry
+**Concepts:** transactions, isolation levels, locking, idempotency, double-entry bookkeeping
 
 **Flow:** request → claim idempotency key → lock accounts → check balance → write debit and credit → commit
 
-**Milestones**
+**Done when:** 1,000 concurrent transfers leave the total unchanged and no balance negative.
+
+## Stack
+
+| Need | Choice | Why |
+|---|---|---|
+| Language / framework | Java 25, Spring Boot 4.2, Maven | Familiar, so effort goes to the concepts |
+| Database | PostgreSQL | Clear isolation levels and row locks; its WAL feeds CDC in project 2 |
+| Data access | `JdbcClient`, plain SQL (no JPA) | Every lock and query stays visible |
+| Migrations | Flyway | Versioned schema, constraints included |
+| Tests | JUnit 5, Testcontainers | Concurrency needs real Postgres, not H2 |
+| Load test | k6 | p95/p99 latency, throughput |
+| Metrics | Micrometer, Prometheus, Grafana | Latency, connection pool, retries |
+| Local setup | Docker Compose | One command to start everything |
+
+Deliberately left out: Redis, Kafka, microservices, Kubernetes. One app and one database are enough for this project.
+
+## Design decisions to make
+
+Record each as an ADR in `docs/adr/` (context, choice, rejected options, consequences).
+
+- [ ] Locking strategy: pessimistic (`SELECT ... FOR UPDATE`), optimistic (version column), or `SERIALIZABLE` with retries
+- [ ] Balance: stored column, or derived from ledger entries
+- [ ] Money type: `BIGINT` in minor units, or `NUMERIC`
+- [ ] Idempotency: where the key is stored, how long it lives, what a replay returns
+- [ ] Deadlock avoidance: lock ordering for the two accounts in a transfer
+
+## Milestones
+
 - [ ] Design doc
 - [ ] Naive version that shows a lost update
 - [ ] Correct concurrency
 - [ ] Idempotency
 - [ ] Reconciliation and load test
 
-**Done when:** 1,000 concurrent transfers leave the total unchanged and no balance negative.
-
-## 2. CDC streaming pipeline
-
-**Idea:** stream ledger changes into an analytics store for near-real-time reports.
-
-**Concepts:** ETL, CDC, ordering, offsets, idempotent sinks, windows, replay
-
-**Flow:** ledger database log → CDC connector → broker → stream processor → analytics store → reconciliation
-
-**Milestones**
-- [ ] Design doc and batch ETL baseline
-- [ ] Snapshot plus live CDC
-- [ ] Sink that survives crashes and duplicates
-- [ ] Windowed aggregates and late events
-- [ ] Schema change, rebuild and lag alerts
-
-**Done when:** target totals match the ledger after random crashes and after a full rebuild.
-
-## 3. Order system with sagas
-
-**Idea:** Order, Inventory and Payment services complete an order together, each owning its data.
-
-**Concepts:** service boundaries, outbox, sagas, compensation, timeouts, tracing
-
-**Flow:** create order → reserve stock → charge wallet → confirm, or release stock and cancel
-
-**Milestones**
-- [ ] Modular monolith
-- [ ] Split into services and show the dual-write bug
-- [ ] Outbox and idempotent consumers
-- [ ] Saga with compensation and timeouts
-- [ ] Tracing, alerts and a postmortem
-
-**Done when:** every order reaches a correct final state after any one service or the broker fails and recovers.
-
-## 4. Mini Redis, then Raft
-
-**Idea:** build a key-value server, make it durable, then replicate it.
-
-**Concepts:** networking, event loops, append-only logs, fsync, replication, quorum, consensus
-
-**Flow:** client write → leader log → followers acknowledge → majority commit → reply
-
-**Milestones**
-- [ ] Server with basic commands
-- [ ] Expiry and eviction
-- [ ] Crash recovery and snapshots
-- [ ] Simple leader/follower replication
-- [ ] Raft
-
-**Done when:** a 3-node cluster loses its leader without losing acknowledged writes.
-
-## Working method
-
 For each milestone: predict → build → break → explain → record the decision.
 
-Write a short ADR (context, choice, rejected options, consequences) for each key decision.
+## Planned layout
+
+```
+.
+├── README.md
+├── docs/
+│   ├── design.md
+│   ├── adr/
+│   └── experiments/      # prediction, result, explanation, fix
+├── compose.yaml
+├── load-test/
+└── app/                  # Maven build; layers and packages still to be designed
+```
+
+Tag the broken versions in git (for example `p1-naive`) so the failures can be replayed.
+
+## Experiments log
+
+| # | Experiment | Prediction | Result |
+|---|---|---|---|
+| 1 | Two concurrent transfers from the same wallet, default isolation | | |
+
+## How to run
+
+```
+cd app && ./mvnw validate    # needs JDK 25
+```
+
+There is no application code yet, only the Maven build.
 
 ## Next step
 
-Write the one-page design doc for Project 1.
+Write the one-page design doc in `docs/design.md`, including your prediction of how the naive version will fail.
