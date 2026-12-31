@@ -11,6 +11,7 @@ Longer term I want to grow as a software engineer, not only as a Java Spring Boo
 ## How to work with me
 
 - You scaffold, I write the logic. Review my code when I ask.
+- Problem-solving practice starts only when I trigger it with `/challenge` (see `.claude/skills/challenge/SKILL.md`). Otherwise answer normally.
 - Small steps: create only what the current step needs.
 - Ask before committing or pushing.
 - Keep answers short and in plain words.
@@ -35,7 +36,8 @@ Longer term I want to grow as a software engineer, not only as a Java Spring Boo
 ## Quality
 
 - Check the code and the branch before answering about them; don't guess.
-- After a change, run the tests and report the real result, including failures.
+- Run tests only when I ask; when run, report the real result, including failures.
+- Java code is formatted with Spotless; `.githooks/pre-push` blocks unformatted pushes. Enable once per clone: `git config core.hooksPath .githooks`.
 - Say when something is an assumption or was not verified.
 - Ask before deleting or overwriting my work, and don't change my code unless asked.
 - Check current docs for versions and library behaviour.

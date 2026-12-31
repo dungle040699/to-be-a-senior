@@ -1,0 +1,12 @@
+#!/bin/sh
+# Blocks a push when a service has unformatted code.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+for pom in */pom.xml; do
+    grep -q spotless-maven-plugin "$pom" || continue
+    dir=${pom%/pom.xml}
+    if ! (cd "$dir" && ./mvnw -q spotless:check); then
+        echo "Push blocked. Run: cd $dir && ./mvnw spotless:apply, then commit."
+        exit 1
+    fi
+done
